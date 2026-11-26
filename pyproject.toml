@@ -3,9 +3,6 @@ name = "dairy-cost-hedge"
 version = "0.1.0"
 description = "Hedging UK private-label dairy costs with EU dairy futures: hedge ratios, basis and a cheddar cross-hedge on public data"
 readme = "README.md"
-authors = [
-    { name = "clearsmog", email = "52665078+clearsmog@users.noreply.github.com" }
-]
 requires-python = ">=3.13"
 dependencies = [
     "matplotlib>=3.11.2",
