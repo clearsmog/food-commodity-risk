@@ -1,0 +1,219 @@
+{
+  "sample": {
+    "start": "2016-01",
+    "end": "2026-10",
+    "months": 130
+  },
+  "butter": {
+    "ratio": 1.0473982589642632,
+    "in_sample_cut": 0.7532201433770984,
+    "n": 129,
+    "oos": {
+      "variance_cut": 0.7698126723532962,
+      "rms_unhedged": 269.0764771168866,
+      "rms_hedged": 129.06148276631976,
+      "n": 93
+    },
+    "basis_vs_eu": {
+      "mean": -28.088073492786947,
+      "sd": 201.06479764598524,
+      "last": -116.44382320909062,
+      "last_month": "2026-10",
+      "ar1": 0.696503773853157,
+      "half_life_months": 1.9164543750124936
+    },
+    "fx_share": 0.047027981974512745,
+    "lag1_cut": 0.2040545359507293
+  },
+  "smp": {
+    "ratio": 1.0514947746750993,
+    "in_sample_cut": 0.7899121505696288,
+    "n": 129,
+    "oos": {
+      "variance_cut": 0.7977569319653064,
+      "rms_unhedged": 127.49024841477177,
+      "rms_hedged": 57.02142247075974,
+      "n": 93
+    },
+    "basis_vs_eu": {
+      "mean": -23.545851657083755,
+      "sd": 63.00893243959184,
+      "last": 134.14240326363642,
+      "last_month": "2026-10",
+      "ar1": 0.6299863506935619,
+      "half_life_months": 1.500133084116687
+    },
+    "fx_share": 0.08440392473492275,
+    "lag1_cut": 0.17775467551183044
+  },
+  "cheddar": {
+    "cross_ratios": {
+      "butter": 0.3182268581223514,
+      "smp": 0.26212041288605753
+    },
+    "cross_in_sample_cut": 0.5700946695953151,
+    "cross_oos": {
+      "variance_cut": 0.5330313836347347,
+      "rms_unhedged": 129.39478642004156,
+      "rms_hedged": 88.74151306313601,
+      "n": 93
+    },
+    "eu_cheddar_oos": {
+      "variance_cut": 0.00570600424956047,
+      "rms_unhedged": 129.39478642004156,
+      "rms_hedged": 128.9519722372596,
+      "n": 93
+    },
+    "basis_vs_eu": {
+      "mean": 209.14808297883502,
+      "sd": 335.42694273380283,
+      "last": 584.5602791545457,
+      "last_month": "2026-10",
+      "ar1": 0.890548266250589,
+      "half_life_months": 5.979634927317609
+    }
+  },
+  "eex_check": {
+    "notices": 56,
+    "first": "2021-02",
+    "last": "2026-11",
+    "butter": {
+      "eu_proxy_gap_mean": 0.00581270416144664,
+      "eu_proxy_gap_sd": 0.027923064547613376,
+      "n_gap": 55,
+      "uk_vs_settlement_ratio": 0.9016998602398488,
+      "uk_vs_settlement_cut": 0.8614641461837611,
+      "n_pairs": 46
+    },
+    "smp": {
+      "eu_proxy_gap_mean": 0.0025973939037534036,
+      "eu_proxy_gap_sd": 0.021020180727962037,
+      "n_gap": 55,
+      "uk_vs_settlement_ratio": 0.9003877303003137,
+      "uk_vs_settlement_cut": 0.8637810364263296,
+      "n_pairs": 46
+    }
+  },
+  "snapshot": {
+    "month": "2026-11",
+    "butter": {
+      "gbp_t": 3120.0,
+      "yoy": -0.2727272727272727
+    },
+    "smp": {
+      "gbp_t": 3120.0,
+      "yoy": 0.7333333333333334
+    },
+    "cheddar": {
+      "gbp_t": 3280.0,
+      "yoy": 0.10810810810810811
+    },
+    "cream": {
+      "gbp_t": 1360.0,
+      "yoy": -0.22374429223744297
+    }
+  },
+  "lines": {
+    "butter": {
+      "name": "250g block butter",
+      "tonnes_per_month": 250.0,
+      "cost_per_pack": 0.78,
+      "scenario": [
+        {
+          "shock": -0.2,
+          "price_gbp_t": 2496.0,
+          "cost_per_pack": 0.624,
+          "monthly_cost_gbp": 624000.0,
+          "change_vs_base_gbp": -156000.0
+        },
+        {
+          "shock": -0.1,
+          "price_gbp_t": 2808.0,
+          "cost_per_pack": 0.702,
+          "monthly_cost_gbp": 702000.0,
+          "change_vs_base_gbp": -78000.0
+        },
+        {
+          "shock": 0.0,
+          "price_gbp_t": 3120.0,
+          "cost_per_pack": 0.78,
+          "monthly_cost_gbp": 780000.0,
+          "change_vs_base_gbp": 0.0
+        },
+        {
+          "shock": 0.1,
+          "price_gbp_t": 3432.0000000000005,
+          "cost_per_pack": 0.8580000000000001,
+          "monthly_cost_gbp": 858000.0000000001,
+          "change_vs_base_gbp": 78000.00000000012
+        },
+        {
+          "shock": 0.2,
+          "price_gbp_t": 3744.0,
+          "cost_per_pack": 0.936,
+          "monthly_cost_gbp": 936000.0,
+          "change_vs_base_gbp": 156000.0
+        }
+      ],
+      "monthly_risk": {
+        "tonnes_per_month": 250.0,
+        "unhedged_gbp": 67269.11927922166,
+        "hedged_gbp": 32265.370691579938,
+        "reduction_gbp": 35003.74858764172
+      },
+      "lots_60pct": 31
+    },
+    "cheddar": {
+      "name": "400g mild cheddar",
+      "tonnes_per_month": 600.0,
+      "cost_per_pack": 1.312,
+      "scenario": [
+        {
+          "shock": -0.2,
+          "price_gbp_t": 2624.0,
+          "cost_per_pack": 1.0496,
+          "monthly_cost_gbp": 1574400.0,
+          "change_vs_base_gbp": -393600.0
+        },
+        {
+          "shock": -0.1,
+          "price_gbp_t": 2952.0,
+          "cost_per_pack": 1.1808,
+          "monthly_cost_gbp": 1771200.0,
+          "change_vs_base_gbp": -196800.0
+        },
+        {
+          "shock": 0.0,
+          "price_gbp_t": 3280.0,
+          "cost_per_pack": 1.312,
+          "monthly_cost_gbp": 1968000.0,
+          "change_vs_base_gbp": 0.0
+        },
+        {
+          "shock": 0.1,
+          "price_gbp_t": 3608.0000000000005,
+          "cost_per_pack": 1.4432000000000003,
+          "monthly_cost_gbp": 2164800.0000000005,
+          "change_vs_base_gbp": 196800.00000000026
+        },
+        {
+          "shock": 0.2,
+          "price_gbp_t": 3936.0,
+          "cost_per_pack": 1.5744,
+          "monthly_cost_gbp": 2361600.0,
+          "change_vs_base_gbp": 393600.0
+        }
+      ],
+      "monthly_risk": {
+        "tonnes_per_month": 600.0,
+        "unhedged_gbp": 77636.87185202494,
+        "hedged_gbp": 53244.907837881605,
+        "reduction_gbp": 24391.964014143326
+      },
+      "lots_60pct": {
+        "butter": 23,
+        "smp": 19
+      }
+    }
+  }
+}
