@@ -2,8 +2,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from dairy_cost_hedge import cost, hedge
-from dairy_cost_hedge.data import parse_fsp_text
+from food_commodity_risk.dairy import cost, hedge
+from food_commodity_risk.dairy.data import parse_fsp_text
 
 IDX = pd.date_range("2016-01-01", periods=120, freq="MS")
 

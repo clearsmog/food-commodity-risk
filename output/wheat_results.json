@@ -1,0 +1,192 @@
+{
+  "sample": {
+    "first_change": 1976,
+    "last": 2025,
+    "years": 50
+  },
+  "fits": {
+    "world_stu": {
+      "factors": [
+        "world_stu"
+      ],
+      "coefs": {
+        "const": -0.019232493135275443,
+        "world_stu": -0.8733485727053931
+      },
+      "pvalues": {
+        "const": 0.40905913112688397,
+        "world_stu": 5.320850622050512e-05
+      },
+      "r2": 0.2908383045628127,
+      "adj_r2": 0.27606410257453795,
+      "n": 50,
+      "first_year": 1976,
+      "last_year": 2025
+    },
+    "world_ex_china_stu": {
+      "factors": [
+        "world_ex_china_stu"
+      ],
+      "coefs": {
+        "const": -0.023141050404758903,
+        "world_ex_china_stu": -0.762513682966109
+      },
+      "pvalues": {
+        "const": 0.30842278651672467,
+        "world_ex_china_stu": 1.4836892805597972e-05
+      },
+      "r2": 0.3261550572207911,
+      "adj_r2": 0.31211662091289094,
+      "n": 50,
+      "first_year": 1976,
+      "last_year": 2025
+    },
+    "exporter_stu": {
+      "factors": [
+        "exporter_stu"
+      ],
+      "coefs": {
+        "const": -0.02544324686855505,
+        "exporter_stu": -0.5014276295843957
+      },
+      "pvalues": {
+        "const": 0.2891454135499243,
+        "exporter_stu": 0.00023009940079256693
+      },
+      "r2": 0.24839965816671927,
+      "adj_r2": 0.23274131771185935,
+      "n": 50,
+      "first_year": 1976,
+      "last_year": 2025
+    },
+    "exporter_stu_brent": {
+      "factors": [
+        "exporter_stu",
+        "brent"
+      ],
+      "coefs": {
+        "const": -0.02652322826086747,
+        "exporter_stu": -0.45098313848966975,
+        "brent": 0.2720812537451229
+      },
+      "pvalues": {
+        "const": 0.23442693812048065,
+        "exporter_stu": 0.00038832744078215773,
+        "brent": 0.004734658792182888
+      },
+      "r2": 0.36687433496189215,
+      "adj_r2": 0.339932817300696,
+      "n": 50,
+      "first_year": 1976,
+      "last_year": 2025
+    },
+    "exporter_stu_urea": {
+      "factors": [
+        "exporter_stu",
+        "urea"
+      ],
+      "coefs": {
+        "const": -0.023557118163720452,
+        "exporter_stu": -0.3932152197281915,
+        "urea": 0.232779088836956
+      },
+      "pvalues": {
+        "const": 0.28830784220822137,
+        "exporter_stu": 0.002237501081143582,
+        "urea": 0.003821667991259899
+      },
+      "r2": 0.3721408451736834,
+      "adj_r2": 0.3454234343300103,
+      "n": 50,
+      "first_year": 1976,
+      "last_year": 2025
+    },
+    "exporter_stu_brent_urea": {
+      "factors": [
+        "exporter_stu",
+        "brent",
+        "urea"
+      ],
+      "coefs": {
+        "const": -0.024859201282094217,
+        "exporter_stu": -0.39369528405318893,
+        "brent": 0.17966094825794343,
+        "urea": 0.1600931881849534
+      },
+      "pvalues": {
+        "const": 0.25297589787683267,
+        "exporter_stu": 0.0018243830363906981,
+        "brent": 0.08513474724919913,
+        "urea": 0.0674430834057739
+      },
+      "r2": 0.4117336340721871,
+      "adj_r2": 0.3733684362942862,
+      "n": 50,
+      "first_year": 1976,
+      "last_year": 2025
+    }
+  },
+  "oos": {
+    "world_stu": {
+      "rmse_model": 0.17284872011576052,
+      "rmse_naive": 0.20459303829326778,
+      "oos_r2": 0.2862425858838089,
+      "n": 30,
+      "first_year": 1996
+    },
+    "world_ex_china_stu": {
+      "rmse_model": 0.17614400624527846,
+      "rmse_naive": 0.20459303829326778,
+      "oos_r2": 0.25876821211508727,
+      "n": 30,
+      "first_year": 1996
+    },
+    "exporter_stu": {
+      "rmse_model": 0.1853122195449497,
+      "rmse_naive": 0.20459303829326778,
+      "oos_r2": 0.17959856402877528,
+      "n": 30,
+      "first_year": 1996
+    },
+    "exporter_stu_brent": {
+      "rmse_model": 0.1678625314741374,
+      "rmse_naive": 0.20459303829326778,
+      "oos_r2": 0.3268283266663651,
+      "n": 30,
+      "first_year": 1996
+    },
+    "exporter_stu_urea": {
+      "rmse_model": 0.1675678071162971,
+      "rmse_naive": 0.20459303829326778,
+      "oos_r2": 0.32919009158301493,
+      "n": 30,
+      "first_year": 1996
+    },
+    "exporter_stu_brent_urea": {
+      "rmse_model": 0.16219575006857756,
+      "rmse_naive": 0.20459303829326778,
+      "oos_r2": 0.37151164220637456,
+      "n": 30,
+      "first_year": 1996
+    }
+  },
+  "response": {
+    "stu_-20pct": 0.11839021347816003,
+    "stu_-10pct": 0.05425111747771916,
+    "stu_10pct": -0.04666713732549799
+  },
+  "current": {
+    "marketing_year": "2026/27",
+    "months_compared": "Jun 2026-Oct 2026 vs same months a year earlier",
+    "exporter_stu": 0.1803851704307846,
+    "exporter_stu_prev": 0.18007403748955675,
+    "price_change_ytd": 0.30487427699017133,
+    "brent_change_ytd": 0.3870496986153156,
+    "urea_change_ytd": -0.15239628587013576,
+    "exporter_production_kt": 397042.0,
+    "shock_5pct_kt": 19852.100000000002,
+    "stu_after_shock": 0.13239695711975477,
+    "price_after_shock": 0.1677588756544366,
+    "model_change": 0.0067952858484092715
+  }
+}

@@ -9,7 +9,7 @@ import pandas as pd
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from dairy_cost_hedge import cost, data, hedge
+from food_commodity_risk.dairy import cost, data, hedge
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 OUT = ROOT / "output"
@@ -91,7 +91,7 @@ def main():
     res["lines"]["cheddar"]["lots_60pct"] = {k: cost.hedge_lots(c, v, 0.6) for k, v in r.items()}
 
     OUT.mkdir(exist_ok=True)
-    (OUT / "results.json").write_text(json.dumps(res, indent=2, default=float))
+    (OUT / "dairy_results.json").write_text(json.dumps(res, indent=2, default=float))
     charts(p, res)
     print(json.dumps(res, indent=1, default=lambda x: round(float(x), 4))[:6000])
 

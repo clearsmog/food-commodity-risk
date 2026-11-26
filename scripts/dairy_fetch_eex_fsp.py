@@ -10,7 +10,7 @@ import sys
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
-OUT = pathlib.Path(__file__).resolve().parents[1] / "data" / "raw" / "eex_fsp"
+OUT = pathlib.Path(__file__).resolve().parents[1] / "data" / "dairy" / "raw" / "eex_fsp"
 BASE = "https://www.eex.com/fileadmin/Global/News/EEX/EEX_Customer_Information"
 UA = {"User-Agent": "Mozilla/5.0"}
 

@@ -1,16 +1,29 @@
-# Hedging UK private-label dairy costs with EU dairy futures
+# Food commodity cost risk for a UK retailer
 
-A UK retailer buys butter and cheddar at UK wholesale prices, but the liquid dairy
-futures (EEX butter and skimmed milk powder) settle on a continental price index in
-euros. This repo measures how much of the UK cost risk those futures actually remove,
-what the UK–EU basis and the currency add, and how to hedge cheddar, which has no
-futures contract of its own. It ends with a one-page desk note: a hedge plan for two
-illustrative private-label lines and what the numbers mean in a supplier negotiation.
+Two studies of the raw-material cost a UK food retailer carries in its private-label
+ranges, built on public data:
+
+1. **Dairy: what a hedge removes.** UK butter and cheddar are bought at UK wholesale
+   prices, but the liquid dairy futures (EEX butter and skimmed milk powder) settle on a
+   continental index in euros. Part 1 measures how much of the UK cost risk those
+   futures remove, what the UK–EU basis and the currency add, and how to hedge cheddar,
+   which has no futures contract. It ends with a desk note: a hedge plan for two
+   illustrative lines and what the numbers mean in a supplier negotiation.
+2. **Wheat: what the fundamentals explain.** Part 2 builds the USDA world wheat balance,
+   measures stocks-to-use three ways (world, world excluding China, the major
+   exporters), adds oil and fertiliser costs, and tests how much of the yearly move in
+   the real wheat price they explain, in and out of sample. It ends with the 2026/27
+   season and a supply-shock calculation.
 
 Personal build on public data only. Built with AI coding agents (Claude Code).
-12 pytest tests. Pack sizes and volumes are assumptions, not any retailer's figures.
+19 pytest tests. Pack sizes and volumes in Part 1 are assumptions, not any retailer's
+figures.
 
-## Results at a glance
+**Contents:** [Part 1: Dairy](#part-1-dairy-hedging-uk-costs-with-eu-futures) · [Part 2: Wheat](#part-2-wheat-fundamentals-and-the-real-price) · [Run](#run) · [References](#references)
+
+## Part 1. Dairy: hedging UK costs with EU futures
+
+### Results at a glance
 
 | Question | Answer |
 |---|---|
@@ -29,7 +42,7 @@ Personal build on public data only. Built with AI coding agents (Claude Code).
   <img alt="UK and EU butter prices in GBP track each other closely from 2016 to 2026 while UK cheddar moves on its own path; out-of-sample variance removed is 77% for butter, 80% for SMP, 1% for cheddar hedged with EU cheddar and 53% for cheddar hedged with butter and SMP" src="docs/img/hedge-light.svg">
 </picture>
 
-## Data
+### Data
 
 | Series | Source | Coverage |
 |---|---|---|
@@ -44,7 +57,7 @@ average of German, French and Dutch price assessments, monthly mean of the weekl
 since Oct 2020), not on the Commission series, which is why the proxy gap is measured.
 EEX butter and SMP futures are 5 tonnes a lot.
 
-## Method
+### Method
 
 - **Unit of risk.** The monthly change in the UK wholesale price, GBP per tonne. That is
   what moves a buyer's cost from one month's purchases to the next.
@@ -59,7 +72,7 @@ EEX butter and SMP futures are 5 tonnes a lot.
 - **Cheddar.** Two-leg fit on EU butter (fat) and EU SMP (protein), the components the
   milk in a cheddar is valued on.
 
-## Desk note: hedging two private-label lines
+### Desk note: hedging two private-label lines
 
 *Illustrative volumes: 1 million 250 g butter blocks a month (250 t) and 1.5 million
 400 g mild cheddar packs (600 t). Prices are AHDB Nov 2026.*
@@ -96,7 +109,7 @@ and SMP, it falls from **£78,000** to **£53,000**.
 - The current UK cheddar premium over the EU (£585/t) is high by its own history:
   evidence for a price review, not a forecast that it will close.
 
-## Limitations
+### Limitations
 
 - Monthly averages only. A real hedge is placed on specific dates against specific
   futures months; daily data would show the intra-month basis this misses.
@@ -109,17 +122,90 @@ and SMP, it falls from **£78,000** to **£53,000**.
   deferred months.
 - Hedge ratios drift: the rolling fit is how this is handled, not solved.
 
+## Part 2. Wheat: fundamentals and the real price
+
+### Results at a glance
+
+| Question | Answer |
+|---|---|
+| How much does stocks-to-use explain on its own? | A quarter to a third of yearly changes in the real price (R² **0.25–0.33**, 1976–2025, 50 years) |
+| Which stocks-to-use? | Not the one the desk usually quotes. In yearly changes, world (**0.29**) and world ex China (**0.33**) beat the major exporters (**0.25**). Out of sample the order holds: **0.29**, **0.26**, **0.18** |
+| Price response | Exporter stocks-to-use: a **10%** fall goes with a **5.4%** rise in the real price, a **20%** fall with **11.8%** (elasticity −0.50) |
+| Do input costs add anything? | Yes. Adding Brent and urea lifts R² to **0.41** in sample and **0.37** out of sample (1996–2025, 30 years); the out-of-sample error falls from **20.5%** (historical average) to **16.2%** a year |
+| A 5% crop loss in the exporters? | 19.9 Mt off 2026/27 exporter production cuts stocks-to-use from **18.0%** to **13.2%** if it all comes out of stocks, which the model prices at about **+17%**: an upper bound, because a price rise also cuts use |
+| What about 2026/27 so far? | Jun–Oct 2026 against the same months of 2025: real wheat **+30%**, Brent **+39%**, urea **−15%**, exporter stocks-to-use flat. The model explains under **1%** of the rise. Most of this season's move is outside these fundamentals |
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/fundamentals-dark.svg">
+  <img alt="Scatter of yearly changes in exporter stocks-to-use against yearly changes in the real wheat price with a downward-sloping fit, and a bar chart of R² rising from 0.25 for exporter stocks-to-use alone to 0.41 with Brent and urea added" src="docs/img/fundamentals-light.svg">
+</picture>
+
+### Data
+
+| Series | Source | Coverage |
+|---|---|---|
+| Wheat balance by country: production, stocks, domestic consumption, trade (1000 t) | USDA FAS, Production, Supply and Distribution (PSD) database, Nov 2026 release | Marketing years 1960/61 – 2026/27 |
+| US hard red winter wheat, Brent crude, urea (monthly, nominal USD) | World Bank, *Commodity Price Data* ("Pink Sheet") | 1960 – Oct 2026 |
+| US CPI, all urban consumers (CPIAUCSL) | US BLS via FRED | 1947 – Oct 2026 |
+
+Major exporters: United States, Canada, Australia, Argentina, the EU (EU-15 in the
+early years), Russia, Ukraine and Kazakhstan (the USSR before 1987/88). Stocks-to-use
+for exporters is ending stocks over domestic use plus exports; for the world it is
+ending stocks over consumption. Prices are deflated to Oct 2026 dollars and averaged
+over the June–May marketing year.
+
+### Method
+
+- **Changes, not levels.** Real prices and stocks-to-use both trend over decades, so a
+  levels regression picks up coincident trends. Every model here is the year-on-year
+  log change of the real price on log changes of the factors.
+- **Out of sample.** For each year from 1996, fit on all earlier years and predict that
+  year. The benchmark is the historical average change. Each year's *final*
+  fundamentals are used, so this tests how the price responds to a known balance, not
+  how well the balance itself can be forecast during the season.
+- **Input costs.** Brent and urea enter as same-year changes. They co-move with grain
+  prices through farm costs and biofuel demand, and also through the general commodity
+  cycle; the regression does not separate those.
+
+### For a buyer
+
+- **Read the balance, but don't stop there.** Fundamentals explain about two-fifths of
+  a year's move at best. The rest (weather during the season, export policy, the dollar,
+  freight) needs its own view.
+- **World stocks matter more than the textbook says.** China holds 42–51% of the
+  world's wheat stocks in recent years (2020/21 – 2026/27 on USDA's figures) and rarely exports them, which is why the ex-China measure is
+  usually preferred to the world total. In this sample it explains the most of the
+  three in sample, but not out of sample.
+- **Size a supply scare.** A 5% crop loss in the exporters is worth up to about +17% on
+  the price on this model; that is a ceiling for a scenario, not a forecast.
+- **2026/27.** The season's rise is not in the balance sheet or input costs as measured
+  here. That is a reason to look at what is moving the price this year before treating
+  it as a new level.
+
+### Limitations
+
+- 50 annual observations: wide confidence bands, and the coefficients drift across
+  decades.
+- One price: US HRW. European milling wheat (Euronext) and UK feed wheat are not tested
+  here.
+- Final USDA balances, not the estimates available during each season. A real-time test
+  would need the monthly WASDE vintages.
+- No dollar index, freight or policy variables.
+
 ## Run
 
 ```bash
 uv sync
 uv run pytest -q
-uv run python scripts/fetch_eex_fsp.py 2021-01 2026-11   # optional: re-download the EEX notices
-uv run python scripts/run_analysis.py                    # writes output/results.json and docs/img/
+uv run python scripts/dairy_analysis.py        # writes output/dairy_results.json and docs/img/hedge-*.svg
+uv run python scripts/wheat_analysis.py        # writes output/wheat_results.json and docs/img/fundamentals-*.svg
+uv run python scripts/dairy_fetch_eex_fsp.py 2021-01 2026-11   # optional: re-download the EEX notices
+uv run python scripts/wheat_fetch_data.py                      # optional: re-download USDA, World Bank and FRED inputs
 ```
 
-The AHDB workbooks, the ECB rate file and the EEX notices are in `data/raw/`, as
-downloaded on 26 Nov 2026.
+Inputs are in `data/dairy/` and `data/wheat/` as downloaded on 26 Nov 2026.
+`data/wheat/psd_wheat.csv` is the wheat-only extract of the USDA file (the full grains
+file is 50 MB and is not committed).
 
 ## References
 
@@ -128,3 +214,6 @@ downloaded on 26 Nov 2026.
 - EEX, *Final Settlement Prices for Dairy Futures*, monthly customer information, eex.com.
 - EEX, customer information on the revised final settlement methodology for butter,
   SMP and whey powder futures (2019, 2020).
+- USDA Foreign Agricultural Service, *Production, Supply and Distribution Online*, apps.fas.usda.gov/psdonline.
+- World Bank, *Commodity Markets: Pink Sheet monthly historical data*, worldbank.org/en/research/commodity-markets.
+- US Bureau of Labor Statistics, *CPI for All Urban Consumers*, via FRED series CPIAUCSL.

@@ -13,7 +13,7 @@ import re
 import pandas as pd
 from pypdf import PdfReader
 
-RAW = pathlib.Path(__file__).resolve().parents[2] / "data" / "raw"
+RAW = pathlib.Path(__file__).resolve().parents[3] / "data" / "dairy" / "raw"
 
 
 def _month_index(col: pd.Series) -> pd.DatetimeIndex:

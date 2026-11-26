@@ -1,7 +1,7 @@
 [project]
-name = "dairy-cost-hedge"
+name = "food-commodity-risk"
 version = "0.1.0"
-description = "Hedging UK private-label dairy costs with EU dairy futures: hedge ratios, basis and a cheddar cross-hedge on public data"
+description = "Commodity cost risk for a UK food retailer: hedging dairy with EU/EEX futures, and wheat fundamentals against the real wheat price, on public data"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
