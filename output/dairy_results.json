@@ -120,7 +120,11 @@
       "n_pairs": 46,
       "uk_vs_eu_proxy_same_months_ratio": 1.0392761039379605,
       "uk_vs_eu_proxy_same_months_cut": 0.8336729141113544,
-      "n_pairs_proxy": 46
+      "n_pairs_proxy": 46,
+      "uk_vs_settlement_lag1_cut": 0.3997921360332404,
+      "n_pairs_lag1": 45,
+      "uk_vs_settlement_lead1_cut": 0.2736762135805102,
+      "n_pairs_lead1": 46
     },
     "smp": {
       "eu_proxy_gap_mean": 0.0025973939037534036,
@@ -131,7 +135,11 @@
       "n_pairs": 46,
       "uk_vs_eu_proxy_same_months_ratio": 1.0577066498343166,
       "uk_vs_eu_proxy_same_months_cut": 0.8369410406213474,
-      "n_pairs_proxy": 46
+      "n_pairs_proxy": 46,
+      "uk_vs_settlement_lag1_cut": 0.24312405338298249,
+      "n_pairs_lag1": 45,
+      "uk_vs_settlement_lead1_cut": 0.3051569258969279,
+      "n_pairs_lead1": 46
     },
     "cheddar": {
       "cross_ratios": {

@@ -79,6 +79,9 @@ def dairy_phrases():
         f"the previous month's for **{pct(b['lag1_cut'])}** and the next month's for **{pct(b['lead1_cut'])}**",
         f"For SMP the three figures are **{pct(s['in_sample_cut'])}**, **{pct(s['lag1_cut'])}** and "
         f"**{pct(s['lead1_cut'])}**",
+        f"the previous month's settlement accounts for **{pct(eb['uk_vs_settlement_lag1_cut'])}** "
+        f"({eb['n_pairs_lag1']} pairs) and the next month's for **{pct(eb['uk_vs_settlement_lead1_cut'])}** "
+        f"({eb['n_pairs_lead1']} pairs)",
         "No: under **1%** out of sample",
         f"**{num(c['cross_ratios']['butter'])} t butter + {num(c['cross_ratios']['smp'])} t SMP** per tonne of "
         f"cheddar accounts for **{pct(co['variance_cut'])}** of the variance out of sample "
@@ -128,14 +131,20 @@ def dairy_phrases():
         f"{num(c['cross_ratios']['smp'])} it would be {lc['lots_60pct_proxy_ratio']['butter']} and "
         f"{lc['lots_60pct_proxy_ratio']['smp']} lots",
         f"across the rolling fits ({cheddar_range})",
-        f"shares {pct(b['lag1_cut'])} of the butter variance, and one priced a month after shares "
-        f"{pct(b['lead1_cut'])}, against {pct(b['in_sample_cut'])} in the same month",
+        f"shares {pct(eb['uk_vs_settlement_lag1_cut'])} of the butter variance and one priced a month after "
+        f"{pct(eb['uk_vs_settlement_lead1_cut'])}, against {pct(eb['uk_vs_settlement_cut'])} in the same month",
         f"at least a fifth of the variance ({pct(1 - b['oos']['variance_cut'])}) stays with the buyer",
         f"The current UK cheddar premium over the EU ({gbp(cb['last'])}/t)",
         # limitations
         f"(gap s.d. {min(eb['eu_proxy_gap_sd'], es['eu_proxy_gap_sd']) * 100:.0f}–"
         f"{pct(max(eb['eu_proxy_gap_sd'], es['eu_proxy_gap_sd']))})",
         f"The direct EEX check has {eb['n_pairs']} monthly pairs",
+        f"on a sample with {e['missing_in_range']} of {e['months_in_range']} months missing, the previous month's "
+        f"price shares more of the UK butter variance ({pct(eb['uk_vs_settlement_lag1_cut'])}, "
+        f"{eb['n_pairs_lag1']} pairs) than the next month's ({pct(eb['uk_vs_settlement_lead1_cut'])}, "
+        f"{eb['n_pairs_lead1']} pairs)",
+        f"For SMP the same two figures are {pct(es['uk_vs_settlement_lag1_cut'])} and "
+        f"{pct(es['uk_vs_settlement_lead1_cut'])}",
         f"the butter ratio runs from {num(b['oos']['ratio_min'][0])} to {num(b['oos']['ratio_max'][0])} and the SMP "
         f"ratio from {num(s['oos']['ratio_min'][0])} to {num(s['oos']['ratio_max'][0])}",
     ]

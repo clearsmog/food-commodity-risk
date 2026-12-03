@@ -87,6 +87,11 @@ def main():
                                   "uk_vs_settlement_ratio": fit.ratios[0], "uk_vs_settlement_cut": fit.variance_cut, "n_pairs": fit.n,
                                   "uk_vs_eu_proxy_same_months_ratio": fit_proxy.ratios[0],
                                   "uk_vs_eu_proxy_same_months_cut": fit_proxy.variance_cut, "n_pairs_proxy": fit_proxy.n}
+        # the timing test of section 1 on the settlement prices; the months missing from the notices shorten it
+        for name, k in [("lag1", 1), ("lead1", -1)]:
+            f = hedge.min_variance_fit(uk_full, fsp_full[col].shift(k), gbp_per_eur=fxa.shift(k))
+            res["eex_check"][prod][f"uk_vs_settlement_{name}_cut"] = f.variance_cut
+            res["eex_check"][prod][f"n_pairs_{name}"] = f.n
     settle_legs = fsp_full[["butter_fsp_eur", "smp_fsp_eur"]].rename(columns={"butter_fsp_eur": "butter", "smp_fsp_eur": "smp"})
     fit_cs = hedge.min_variance_fit(uk["cheddar_gbp"].reindex(full), settle_legs, gbp_per_eur=fxa)
     res["eex_check"]["cheddar"] = {"cross_ratios": dict(zip(settle_legs.columns, fit_cs.ratios)),
