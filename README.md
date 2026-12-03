@@ -18,7 +18,7 @@ ranges, built on public data:
    season and a supply-shock calculation.
 
 Personal build on public data only. Built with AI coding agents (Claude Code).
-26 pytest tests. Pack sizes and volumes in Part 1 are assumptions, not any retailer's
+30 pytest tests. Pack sizes and volumes in Part 1 are assumptions, not any retailer's
 figures.
 
 **Contents:** [Part 1: Dairy](#part-1-dairy-how-closely-uk-costs-track-the-eex-settlement-index) · [Part 2: Wheat](#part-2-wheat-fundamentals-and-the-real-price) · [Run](#run) · [References](#references)
@@ -38,9 +38,9 @@ not a hedge backtest, because no futures entry prices are used.
 | Against the real EEX final settlement prices? | 56 monthly notices, Feb 2021 – Nov 2026, giving 46 consecutive-month pairs. Fitted in sample, the settlement price accounts for **88%** of UK butter and **87%** of UK SMP variance, ratio **0.91** and **0.90**. The EU series fitted in sample on the same 46 months gives **83%** and **84%**, ratio **1.04** and **1.06** |
 | Is the EU (Milk Market Observatory) series a fair proxy for the EEX index? | Mean gap **+0.6%** (butter) and **+0.3%** (SMP), standard deviation **2.8%** and **2.1%** over 55 months |
 | Does the currency matter? | Little. A euro futures position carries currency risk on its profit and loss, not on the notional. Adding the currency move on the full notional, as a physical EU purchase carries, changes the in-sample butter figure from **74%** to **75%** (SMP: **79%** both ways) |
-| Does timing matter? | Yes. The previous month's EU price change accounts for only **20%** of butter variance: the reference has to price in the same month as the purchase |
+| Does timing matter? | Yes, more in one direction than the other. The same month's EU price change accounts for **74%** of butter variance in sample, the previous month's for **20%** and the next month's for **55%**: the UK butter price moves ahead of the EU series. For SMP the three figures are **79%**, **20%** and **26%**. The reference has to price in the same month as the purchase |
 | Does EU cheddar track UK cheddar? | No: under **1%** out of sample. The UK and EU cheddar markets move apart |
-| What tracks UK cheddar, then? | Its milk components. **0.33 t butter + 0.25 t SMP** per tonne of cheddar accounts for **57%** of the variance out of sample (57% in sample). On the EEX settlement prices (46 pairs, in sample) the fit is **0.32 t butter + 0.14 t SMP** and **65%**: the butter weight is stable, the SMP weight is not |
+| What tracks UK cheddar, then? | Its milk components. **0.33 t butter + 0.25 t SMP** per tonne of cheddar accounts for **57%** of the variance out of sample (57% in sample). The weights are unstable: across the 93 rolling 36-month fits the butter weight runs from **0.08** to **0.58** and the SMP weight from **−0.21** to **0.63**. On the EEX settlement prices (46 pairs, in sample) the fit is **0.32 t butter + 0.14 t SMP** and **65%** |
 | How wide is the UK–EU basis? | Butter: mean **−£28/t**, s.d. **£201**, half-life **1.9 months**. SMP: mean **−£24/t**, s.d. **£63**, half-life **1.5 months**. Cheddar: mean **+£209/t**, s.d. **£335**, half-life **6.0 months**, and **+£585/t** in Oct 2026 |
 
 <picture>
@@ -58,10 +58,11 @@ not a hedge backtest, because no futures entry prices are used.
 | EEX butter (FABT) and SMP (FASM) final settlement prices | EEX monthly customer notices (free PDFs; 14 of the 70 months not found at the usual address) | Feb 2021 – Nov 2026 |
 
 The working sample is Jan 2016 – Oct 2026 (130 months), where all three monthly series
-overlap. EEX settles on its own European index (an unweighted average of German, French
-and Dutch price assessments, monthly mean of the weekly index since Oct 2020), not on
-the Commission series, which is why the proxy gap is measured. EEX butter and SMP
-futures are 5 tonnes a lot.
+overlap. EEX settles on its own indices, not on the Commission series, which is why the
+proxy gap is measured. EEX's dairy product page describes them: price assessments for
+Germany, France and the Netherlands are combined into an unweighted average, and the
+final settlement price is the EEX Monthly Index, the arithmetic mean of the weekly index
+values published in the month. EEX butter and SMP futures are 5 tonnes a lot.
 
 ### Method
 
@@ -116,10 +117,12 @@ EU series, the typical one-month swing in the butter bill falls from **£67,000*
 - Butter: **27 lots** of EEX butter (250 t × 60% × 0.91 / 5 t). On the EU-series ratio
   of 1.07 it would be 32 lots.
 - Cheddar: **23 lots** of EEX butter and **10 lots** of EEX SMP (600 t × 60% × 0.32 and
-  0.14 / 5 t). On the EU-series ratios of 0.33 and 0.25 it would be 24 and 18 lots: the
-  SMP leg is the uncertain one.
-- Price the hedge in the month the purchase is priced. A one-month mismatch leaves most
-  of the risk in place.
+  0.14 / 5 t). On the EU-series ratios of 0.33 and 0.25 it would be 24 and 18 lots.
+  Both weights have moved widely across the rolling fits (butter 0.08 to 0.58, SMP −0.21
+  to 0.63), so refit them each time cover is added.
+- Price the hedge in the month the purchase is priced. A reference priced a month before
+  the purchase shares 20% of the butter variance, and one priced a month after shares
+  55%, against 74% in the same month.
 - No separate currency hedge is needed for the futures. They have no euro notional;
   only the profit and loss is in euros.
 
@@ -143,10 +146,14 @@ EU series, the typical one-month swing in the butter bill falls from **£67,000*
   monthly pairs, fitted in sample, not the full sample.
 - The AHDB survey reflects spot trade and excludes contracted sales; a retailer's
   supplier contracts may price on lagged or averaged formulas, which changes the
-  timing result.
+  timing result. The one-month lead of UK butter over the EU series is measured on the
+  two surveys as published; the data cannot say whether it is a market lead or a
+  difference in how the surveys date their prices.
 - No transaction costs, margining or liquidity limits. EEX dairy volumes are thin in
   deferred months.
-- Ratios drift: the rolling fit is how this is handled, not solved.
+- Ratios drift. Across the rolling 36-month fits the butter ratio runs from 0.96 to 1.16
+  and the SMP ratio from 0.91 to 1.35, and the cheddar weights move far more (results
+  table). The rolling fit is how this is handled, not solved.
 
 ## Part 2. Wheat: fundamentals and the real price
 
@@ -263,8 +270,8 @@ file is 50 MB and is not committed).
 - AHDB, *UK wholesale prices* and *EU wholesale prices* datasets, ahdb.org.uk/dairy.
 - European Central Bank, Data Portal, series EXR.M.GBP.EUR.SP00.A.
 - EEX, *Final Settlement Prices for Dairy Futures*, monthly customer information, eex.com.
-- EEX, customer information on the revised final settlement methodology for butter,
-  SMP and whey powder futures (2019, 2020).
+- EEX, *Dairy Products* (index description and contract specifications),
+  eex.com/en/markets/agricultural-markets/dairy-products, read 3 Dec 2026.
 - USDA Foreign Agricultural Service, *Production, Supply and Distribution Online*, apps.fas.usda.gov/psdonline.
 - World Bank, *Commodity Markets: Pink Sheet monthly historical data*, worldbank.org/en/research/commodity-markets.
 - US Bureau of Labor Statistics, *CPI for All Urban Consumers*, via FRED series CPIAUCSL.

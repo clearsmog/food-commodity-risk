@@ -52,6 +52,18 @@ def test_out_of_sample_matches_in_sample_on_stable_relation():
     assert res["variance_cut"] == pytest.approx(1.0)
     assert res["n"] == len(IDX) - 1 - 36
     assert res["rms_hedged"] == pytest.approx(0.0, abs=1e-9)
+    assert res["ratio_min"] == pytest.approx([1.1])
+    assert res["ratio_max"] == pytest.approx([1.1])
+
+
+def test_out_of_sample_reports_the_range_of_rolling_ratios():
+    # the ratio steps from 1.0 to 2.0 halfway: windows on either side of the break fit each exactly
+    ref = _walk(19)
+    d = ref.diff()
+    d.iloc[60:] *= 2
+    res = hedge.rolling_out_of_sample(ref.iloc[0] + d.fillna(0).cumsum(), ref, window=36)
+    assert res["ratio_min"] == pytest.approx([1.0])
+    assert res["ratio_max"] == pytest.approx([2.0])
 
 
 def test_out_of_sample_uses_only_past_data():

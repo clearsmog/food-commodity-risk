@@ -9,7 +9,6 @@ import json
 import pathlib
 
 import matplotlib
-import numpy as np
 import pandas as pd
 
 matplotlib.use("Agg")
@@ -50,7 +49,10 @@ def main():
             "basis_vs_eu": hedge.basis_stats(uk, eur * fx),
             # same fit with the currency move on the full notional included, as a physical EU purchase has
             "in_sample_cut_fx_on_notional": hedge.min_variance_fit(uk, eur * fx).variance_cut,
+            # timing, both directions: UK change against the EU change one month earlier (lag1)
+            # and one month later (lead1)
             "lag1_cut": hedge.min_variance_fit(uk, eur.shift(1), gbp_per_eur=fx.shift(1)).variance_cut,
+            "lead1_cut": hedge.min_variance_fit(uk, eur.shift(-1), gbp_per_eur=fx.shift(-1)).variance_cut,
         }
 
     # 2. Cheddar: no cheddar future, so a two-leg fit on butter (fat) and SMP (protein)

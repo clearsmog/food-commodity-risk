@@ -59,25 +59,29 @@ def rolling_out_of_sample(exposure: pd.Series, hedges: pd.DataFrame | pd.Series,
                           gbp_per_eur: pd.Series | None = None) -> dict:
     """Fit on the previous `window` months, apply to the next month, roll forward.
 
-    Returns the out-of-sample variance cut and the root-mean-square monthly change in
-    the exposure before and after subtracting the fitted legs (GBP/t).
+    Returns the out-of-sample variance cut, the root-mean-square monthly change in
+    the exposure before and after subtracting the fitted legs (GBP/t), and the lowest
+    and highest fitted ratio per leg across the windows.
     """
     if isinstance(hedges, pd.Series):
         hedges = hedges.to_frame()
     y, X = _aligned_changes(exposure, hedges, gbp_per_eur)
     if len(y) <= window:
         raise ValueError(f"need more than {window} monthly changes, got {len(y)}")
-    errors, raw = [], []
+    errors, raw, betas = [], [], []
     for i in range(window, len(y)):
         beta, *_ = np.linalg.lstsq(X[i - window:i], y[i - window:i], rcond=None)
         errors.append(y[i] - X[i] @ beta)
         raw.append(y[i])
-    e, r = np.array(errors), np.array(raw)
+        betas.append(beta)
+    e, r, b = np.array(errors), np.array(raw), np.array(betas)
     return {
         "variance_cut": float(1 - e.var() / r.var()),
         "rms_unhedged": float(np.sqrt((r ** 2).mean())),
         "rms_hedged": float(np.sqrt((e ** 2).mean())),
         "n": len(e),
+        "ratio_min": [float(v) for v in b.min(axis=0)],
+        "ratio_max": [float(v) for v in b.max(axis=0)],
     }
 
 
