@@ -18,7 +18,7 @@ ranges, built on public data:
    season and a supply-shock calculation.
 
 Personal build on public data only. Built with AI coding agents (Claude Code).
-30 pytest tests. Pack sizes and volumes in Part 1 are assumptions, not any retailer's
+31 pytest tests. Pack sizes and volumes in Part 1 are assumptions, not any retailer's
 figures.
 
 **Contents:** [Part 1: Dairy](#part-1-dairy-how-closely-uk-costs-track-the-eex-settlement-index) · [Part 2: Wheat](#part-2-wheat-fundamentals-and-the-real-price) · [Run](#run) · [References](#references)

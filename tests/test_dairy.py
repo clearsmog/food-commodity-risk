@@ -3,7 +3,7 @@ import pandas as pd
 import pytest
 
 from food_commodity_risk.dairy import cost, hedge
-from food_commodity_risk.dairy.data import parse_fsp_text
+from food_commodity_risk.dairy.data import RAW, load_eex_fsp, parse_fsp_text
 
 IDX = pd.date_range("2016-01-01", periods=120, freq="MS")
 
@@ -131,6 +131,17 @@ def test_fsp_parser_reads_both_notice_formats():
     old = "Butter FABT JUNE 21 EUR 4117 Skimmed Milk Powder FASM JUNE 21 EUR 2599 Whey Powder FAWH JUNE 21 EUR 1017"
     assert parse_fsp_text(new) == {"butter_fsp_eur": 3966, "smp_fsp_eur": 2743, "whey_fsp_eur": 1331}
     assert parse_fsp_text(old)["butter_fsp_eur"] == 4117
+    wrapped = "Butter FABT Dec24 EUR 7585 \n Skimmed Milk \nPowder FASM Dec24 EUR 2610 \n Whey Powder FAWH Dec24 EUR 875"
+    assert parse_fsp_text(wrapped) == {"butter_fsp_eur": 7585, "smp_fsp_eur": 2610, "whey_fsp_eur": 875}
+
+
+def test_every_committed_notice_parses_to_a_butter_and_smp_price():
+    # text extraction differs between pypdf versions; a notice that stops matching must fail here
+    fsp = load_eex_fsp()
+    assert len(fsp) == len(list((RAW / "eex_fsp").glob("*.pdf")))
+    assert fsp[["butter_fsp_eur", "smp_fsp_eur"]].notna().all().all()
+    assert fsp.loc["2021-02-01", "butter_fsp_eur"] == 3601
+    assert fsp.loc["2026-11-01", "smp_fsp_eur"] == 3725
 
 
 def test_line_cost_and_lots():

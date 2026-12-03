@@ -55,7 +55,8 @@ def load_gbp_per_eur(path: pathlib.Path = RAW / "ecb-gbp-eur-monthly.csv") -> pd
 
 
 # Maturity is written "Jul26" from 2022 and "JUL 21" / "JUNE 21" in 2021 notices.
-_FSP_ROW = re.compile(r"(Butter|Skimmed Milk Powder|Whey Powder)\s+FA(BT|SM|WH)\s+([A-Za-z]{3,4}\s?\d{2})\s+EUR\s+([\d.,]+)")
+# Some pypdf versions break "Skimmed Milk Powder" across two lines, hence \s+ inside the names.
+_FSP_ROW = re.compile(r"(Butter|Skimmed\s+Milk\s+Powder|Whey\s+Powder)\s+FA(BT|SM|WH)\s+([A-Za-z]{3,4}\s?\d{2})\s+EUR\s+([\d.,]+)")
 
 
 def parse_fsp_text(text: str) -> dict[str, float]:
