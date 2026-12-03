@@ -21,7 +21,7 @@ Personal build on public data only. Built with AI coding agents (Claude Code).
 31 pytest tests. Pack sizes and volumes in Part 1 are assumptions, not any retailer's
 figures.
 
-**Contents:** [Part 1: Dairy](#part-1-dairy-how-closely-uk-costs-track-the-eex-settlement-index) · [Part 2: Wheat](#part-2-wheat-fundamentals-and-the-real-price) · [Run](#run) · [References](#references)
+**Contents:** [Part 1: Dairy](#part-1-dairy-how-closely-uk-costs-track-the-eex-settlement-index) · [Part 2: Wheat](#part-2-wheat-fundamentals-and-the-real-price) · [Run](#run) · [Licence](#licence) · [References](#references)
 
 ## Part 1. Dairy: how closely UK costs track the EEX settlement index
 
@@ -264,6 +264,14 @@ uv run python scripts/wheat_fetch_data.py                      # optional: re-do
 Inputs are in `data/dairy/` and `data/wheat/` as downloaded on 26 Nov 2026.
 `data/wheat/psd_wheat.csv` is the wheat-only extract of the USDA file (the full grains
 file is 50 MB and is not committed).
+
+## Licence
+
+The code is under the MIT licence (`LICENSE`). The files under `data/` are not: they are
+copies of the publishers' own files (56 EEX notices, two AHDB spreadsheets, and the ECB,
+USDA, World Bank and FRED downloads), kept so the results can be reproduced, and they
+remain their publishers' copyright. `DATA-LICENSE.md` lists each file's publisher, source
+and terms.
 
 ## References
 
