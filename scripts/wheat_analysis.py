@@ -1,4 +1,4 @@
-"""Compute every number quoted in the README; write output/results.json and the chart."""
+"""Compute every wheat number quoted in the README; write output/wheat_results.json and the chart."""
 import json
 import pathlib
 
@@ -12,7 +12,25 @@ import matplotlib.pyplot as plt
 from food_commodity_risk.wheat import data, model
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-FIRST, LAST = 1975, 2025   # last complete marketing year with prices for all 12 months
+FIRST, LAST = 1975, 2025   # 2025/26 is the last marketing year with all 12 monthly prices (checked in main)
+
+# Exporter definitions compared in the README sensitivity table. The first is the headline set.
+EXPORTER_SETS = {
+    "five_fixed": {},
+    "five_plus_black_sea_from_2000": {"also": data.BLACK_SEA, "also_from": 2000},
+    "with_black_sea_and_ussr_all_years": {"countries": data.EXPORTERS + data.BLACK_SEA + (data.USSR,)},
+}
+
+
+def exporter_sensitivity(psd, my):
+    out = {}
+    for name, kw in EXPORTER_SETS.items():
+        d = pd.concat([data.exporter_stocks_to_use(psd, **kw), my["wheat_hrw"]], axis=1).loc[FIRST:LAST]
+        ch = model.log_changes(d)
+        f = model.fit(ch, "wheat_hrw", ["exporter_stu"])
+        out[name] = {"r2": f.r2, "elasticity": f.coefs["exporter_stu"], "n": f.n,
+                     "oos_r2": model.expanding_out_of_sample(ch, "wheat_hrw", ["exporter_stu"])["oos_r2"]}
+    return out
 
 
 def build_panel():
@@ -28,6 +46,7 @@ def build_panel():
 def main():
     psd, prices, panel = build_panel()
     hist = panel.loc[FIRST:LAST]
+    assert (hist["months"] == 12).all(), "a marketing year in the sample is missing monthly prices"
     ch = model.log_changes(hist[["wheat_hrw", "exporter_stu", "world_stu", "world_ex_china_stu", "brent", "urea"]])
     specs = {
         "world_stu": ["world_stu"],
@@ -41,13 +60,14 @@ def main():
     for k, f in specs.items():
         res["fits"][k] = model.fit(ch, "wheat_hrw", f).__dict__
         res["oos"][k] = model.expanding_out_of_sample(ch, "wheat_hrw", f)
+    res["exporter_sets"] = exporter_sensitivity(psd, panel)
 
-    b = res["fits"]["exporter_stu"]["coefs"]["exporter_stu"]
+    b =res["fits"]["exporter_stu"]["coefs"]["exporter_stu"]
     res["response"] = {f"stu_{int(s*100)}pct": model.price_response(b, s) for s in (-0.2, -0.1, 0.1)}
 
     # Current year: USDA's latest balance for the marketing year that began in June 2026
     cur = int(panel.index.max())
-    eb = data.balance(psd, data.EXPORTERS)
+    eb = data.exporter_balance(psd)
     stocks, use = eb.loc[cur, "Ending Stocks"], eb.loc[cur, "Domestic Consumption"] + eb.loc[cur, "Exports"]
     shock = 0.05 * eb.loc[cur, "Production"]
     stu_after = model.supply_shock_to_stu(stocks, use, shock)
@@ -58,6 +78,8 @@ def main():
     res["current"] = {
         "marketing_year": f"{cur}/{str(cur + 1)[-2:]}",
         "months_compared": f"{months.min():%b %Y}-{months.max():%b %Y} vs same months a year earlier",
+        "months_this_year": len(months),
+        "months_prior_year": int(prices.loc[prev].notna().all(axis=1).sum()),
         "exporter_stu": float(panel.loc[cur, "exporter_stu"]),
         "exporter_stu_prev": float(panel.loc[cur - 1, "exporter_stu"]),
         "price_change_ytd": ytd["wheat_hrw"],
@@ -68,6 +90,14 @@ def main():
         "stu_after_shock": float(stu_after),
         "price_after_shock": model.price_response(b, stu_after / (stocks / use) - 1),
     }
+    # The five-exporter set leaves out Russia, Ukraine and Kazakhstan; show the current reading with them too
+    wide = data.exporter_stocks_to_use(psd, also=data.BLACK_SEA, also_from=2000)
+    res["current"]["exporter_stu_with_black_sea"] = float(wide.loc[cur])
+    res["current"]["exporter_stu_with_black_sea_prev"] = float(wide.loc[cur - 1])
+    stocks_by = psd[psd["Attribute_Description"] == "Ending Stocks"]
+    china = stocks_by[stocks_by["Country_Name"] == "China"].set_index("Market_Year")["Value"]
+    share = (china / stocks_by.groupby("Market_Year")["Value"].sum()).loc[2020:cur]
+    res["china_stock_share"] = {"first_year": 2020, "last_year": cur, "min": float(share.min()), "max": float(share.max())}
     full = res["fits"]["exporter_stu_brent_urea"]["coefs"]
     c = res["current"]
     c["model_change"] = float(np.exp(full["const"]
@@ -77,7 +107,7 @@ def main():
     (ROOT / "output").mkdir(exist_ok=True)
     (ROOT / "output" / "wheat_results.json").write_text(json.dumps(res, indent=2))
     chart(hist, ch, res)
-    print(json.dumps({k: res[k] for k in ["sample", "response", "current"]}, indent=1))
+    print(json.dumps({k: res[k] for k in ["sample", "response", "current", "exporter_sets"]}, indent=1))
     for k in specs:
         f, o = res["fits"][k], res["oos"][k]
         print(f"{k:26s} R2 {f['r2']:.2f} adj {f['adj_r2']:.2f} n {f['n']}  OOS R2 {o['oos_r2']:.2f} ({o['first_year']}+, n {o['n']})  coefs {({a: round(v, 2) for a, v in f['coefs'].items()})}")

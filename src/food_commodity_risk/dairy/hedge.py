@@ -1,7 +1,11 @@
-"""Hedge ratios, hedge effectiveness and basis statistics on monthly price changes.
+"""Co-movement of monthly price changes: fitted ratios, variance matched, basis statistics.
 
-All inputs are price levels in the same currency per tonne; the functions work on
-first differences (GBP/t per month), which is what a cost hedge has to offset.
+The functions work on first differences (GBP/t per month). The reference series are
+monthly-average spot prices (the EU wholesale series, or consecutive EEX final
+settlement prices), not a futures curve. A futures hedge pays the settlement price
+minus the price it was entered at; entry prices are not in the data. The variance
+figures here therefore measure how closely the UK price moves with the index the
+futures settle on, which is an upper bound on what a futures hedge can remove.
 """
 
 from __future__ import annotations
@@ -14,39 +18,53 @@ import pandas as pd
 
 @dataclass(frozen=True)
 class HedgeFit:
-    ratios: tuple[float, ...]   # tonnes of hedge per tonne of exposure, one per hedge leg
-    variance_cut: float         # 1 - Var(hedged) / Var(unhedged)
+    ratios: tuple[float, ...]   # tonnes of reference per tonne of exposure, one per leg
+    variance_cut: float         # 1 - Var(exposure change - fitted legs) / Var(exposure change)
     n: int
 
 
-def _aligned_changes(exposure: pd.Series, hedges: pd.DataFrame) -> tuple[np.ndarray, np.ndarray]:
-    df = pd.concat([exposure.diff().rename("_y"), hedges.diff()], axis=1).dropna()
+def _aligned_changes(exposure: pd.Series, hedges: pd.DataFrame,
+                     gbp_per_eur: pd.Series | None = None) -> tuple[np.ndarray, np.ndarray]:
+    """Monthly changes of the exposure and of each leg, on the months where all exist.
+
+    With `gbp_per_eur`, the legs are EUR prices and each change is converted at the
+    previous month's rate: fx[t-1] * (P[t] - P[t-1]). That is the sterling value of the
+    price move on a euro-denominated futures position, which carries currency risk on
+    its profit and loss only. Differencing P * fx instead would add P[t-1] * (fx[t] -
+    fx[t-1]), the currency move on the full notional, which only a physical purchase has.
+    """
+    legs = hedges.diff()
+    if gbp_per_eur is not None:
+        legs = legs.mul(gbp_per_eur.shift(1).reindex(legs.index), axis=0)
+    df = pd.concat([exposure.diff().rename("_y"), legs], axis=1).dropna()
     return df["_y"].to_numpy(), df.drop(columns="_y").to_numpy()
 
 
-def min_variance_fit(exposure: pd.Series, hedges: pd.DataFrame | pd.Series) -> HedgeFit:
-    """Minimum-variance hedge ratios by least squares on monthly changes, no intercept.
+def min_variance_fit(exposure: pd.Series, hedges: pd.DataFrame | pd.Series,
+                     gbp_per_eur: pd.Series | None = None) -> HedgeFit:
+    """Minimum-variance ratios by least squares on monthly changes, no intercept.
 
-    No intercept because a futures hedge has no drift term to fit: the ratio has to
+    No intercept because a futures position has no drift term to fit: the ratio has to
     offset price changes, not explain an average trend.
     """
     if isinstance(hedges, pd.Series):
         hedges = hedges.to_frame()
-    y, X = _aligned_changes(exposure, hedges)
+    y, X = _aligned_changes(exposure, hedges, gbp_per_eur)
     beta, *_ = np.linalg.lstsq(X, y, rcond=None)
     resid = y - X @ beta
     return HedgeFit(tuple(float(b) for b in beta), float(1 - resid.var() / y.var()), len(y))
 
 
-def rolling_out_of_sample(exposure: pd.Series, hedges: pd.DataFrame | pd.Series, window: int = 36) -> dict:
+def rolling_out_of_sample(exposure: pd.Series, hedges: pd.DataFrame | pd.Series, window: int = 36,
+                          gbp_per_eur: pd.Series | None = None) -> dict:
     """Fit on the previous `window` months, apply to the next month, roll forward.
 
-    Returns the out-of-sample variance cut and the root-mean-square monthly cost
-    change before and after hedging (GBP/t).
+    Returns the out-of-sample variance cut and the root-mean-square monthly change in
+    the exposure before and after subtracting the fitted legs (GBP/t).
     """
     if isinstance(hedges, pd.Series):
         hedges = hedges.to_frame()
-    y, X = _aligned_changes(exposure, hedges)
+    y, X = _aligned_changes(exposure, hedges, gbp_per_eur)
     if len(y) <= window:
         raise ValueError(f"need more than {window} monthly changes, got {len(y)}")
     errors, raw = [], []
@@ -74,15 +92,8 @@ def basis_stats(exposure: pd.Series, reference: pd.Series) -> dict:
         "mean": float(basis.mean()),
         "sd": float(basis.std()),
         "last": float(basis.iloc[-1]),
+        "last_z": float((basis.iloc[-1] - basis.mean()) / basis.std()),
         "last_month": basis.index[-1].strftime("%Y-%m"),
         "ar1": float(phi),
         "half_life_months": half_life,
     }
-
-
-def fx_share_of_variance(price_eur: pd.Series, gbp_per_eur: pd.Series) -> float:
-    """Share of the monthly variance of a EUR price, seen in GBP, that comes from FX alone."""
-    in_gbp = (price_eur * gbp_per_eur).diff()
-    fx_part = price_eur.shift(1) * gbp_per_eur.diff()
-    df = pd.concat([in_gbp, fx_part], axis=1).dropna()
-    return float(df.iloc[:, 1].var() / df.iloc[:, 0].var())

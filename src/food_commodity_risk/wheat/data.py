@@ -14,13 +14,18 @@ ROOT = pathlib.Path(__file__).resolve().parents[3]
 DATA = ROOT / "data" / "wheat"
 RAW = DATA / "raw"
 
-# Major exporters, with the earlier aggregates USDA reports in their place
-# (EU-15 before the European Union series, the USSR before Russia, Ukraine, Kazakhstan).
+# The five traditional exporters, a fixed set over the whole sample. USDA reports the EU as
+# "EU-15" to 1998/99 and "European Union" from 1999/2000, so the two rows never overlap.
 EXPORTERS = (
     "United States", "Canada", "Australia", "Argentina",
     "European Union", "EU-15",
-    "Russia", "Ukraine", "Kazakhstan", "Union of Soviet Socialist Repu",
 )
+# Not in the headline set. Russia, Ukraine and Kazakhstan became large exporters only after
+# 2000, and the USSR was the largest wheat importer (1986/87: exports 0.5 Mt, domestic use
+# 96 Mt). Counting them as exporters in the early years changes the result; the analysis
+# script reports that as a sensitivity.
+BLACK_SEA = ("Russia", "Ukraine", "Kazakhstan")
+USSR = "Union of Soviet Socialist Repu"
 
 WB_COLUMNS = {"wheat_hrw": "Wheat, US HRW", "brent": "Crude oil, Brent", "urea": "Urea"}
 
@@ -38,9 +43,19 @@ def balance(psd: pd.DataFrame, countries: tuple[str, ...] | None = None) -> pd.D
     return rows.groupby(["Market_Year", "Attribute_Description"])["Value"].sum().unstack()
 
 
-def exporter_stocks_to_use(psd: pd.DataFrame) -> pd.Series:
-    """Ending stocks of the major exporters over their domestic use plus exports."""
-    b = balance(psd, EXPORTERS)
+def exporter_balance(psd: pd.DataFrame, countries: tuple[str, ...] = EXPORTERS,
+                     also: tuple[str, ...] = (), also_from: int | None = None) -> pd.DataFrame:
+    """Balance of `countries`, plus `also` from marketing year `also_from` onwards."""
+    keep = psd["Country_Name"].isin(countries)
+    if also:
+        keep |= psd["Country_Name"].isin(also) & (psd["Market_Year"] >= also_from)
+    return balance(psd[keep])
+
+
+def exporter_stocks_to_use(psd: pd.DataFrame, countries: tuple[str, ...] = EXPORTERS,
+                           also: tuple[str, ...] = (), also_from: int | None = None) -> pd.Series:
+    """Ending stocks of the exporters over their domestic use plus exports."""
+    b = exporter_balance(psd, countries, also, also_from)
     return (b["Ending Stocks"] / (b["Domestic Consumption"] + b["Exports"])).rename("exporter_stu")
 
 
@@ -65,8 +80,13 @@ def load_wb_monthly(path: pathlib.Path = RAW / "wb-cmo-monthly.xlsx") -> pd.Data
 
 
 def load_cpi(path: pathlib.Path = RAW / "fred-cpiaucsl.csv") -> pd.Series:
+    """US CPI, with months FRED leaves blank filled by linear interpolation.
+
+    Oct 2025 has no published value. Left blank, every real price for that month is
+    missing and averages silently skip it.
+    """
     s = pd.read_csv(path, index_col=0, parse_dates=True).iloc[:, 0]
-    return s.rename("cpi")
+    return s.interpolate(limit_area="inside").rename("cpi")
 
 
 def to_real(prices: pd.DataFrame, cpi: pd.Series) -> pd.DataFrame:
@@ -77,9 +97,10 @@ def to_real(prices: pd.DataFrame, cpi: pd.Series) -> pd.DataFrame:
 
 def marketing_year_mean(monthly: pd.DataFrame, first_month: int = 6) -> pd.DataFrame:
     """Average over the marketing year that starts in `first_month` (June for wheat),
-    labelled by its starting year, with the month count kept for partial years."""
+    labelled by its starting year. `months` is the number of months with a value in
+    every column, so a partial or gapped year shows up as fewer than 12."""
     year = [d.year if d.month >= first_month else d.year - 1 for d in monthly.index]
     g = monthly.groupby(year)
     out = g.mean()
-    out["months"] = g.size()
+    out["months"] = g.count().min(axis=1)
     return out

@@ -82,10 +82,36 @@ def test_basis_half_life_of_ar1():
     assert stats["half_life_months"] == pytest.approx(np.log(0.5) / np.log(0.7), rel=0.1)
 
 
-def test_fx_share_zero_when_fx_flat():
-    eur = _walk(14)
+def _fx(seed=15):
+    rng = np.random.default_rng(seed)
+    return pd.Series(0.85 + rng.normal(0, 0.01, len(IDX)).cumsum(), index=IDX)
+
+
+def test_futures_leg_converts_the_price_change_at_last_months_rate():
+    eur, fx = _walk(14), _fx()
+    # exposure moves one-for-one with fx[t-1] * (P[t] - P[t-1]), the sterling P&L of a futures position
+    exposure = (fx.shift(1) * eur.diff()).fillna(0).cumsum()
+    fit = hedge.min_variance_fit(exposure, eur, gbp_per_eur=fx)
+    assert fit.ratios[0] == pytest.approx(1.0)
+    assert fit.variance_cut == pytest.approx(1.0)
+    assert fit.n == len(IDX) - 1
+
+
+def test_futures_leg_leaves_out_the_currency_move_on_notional():
+    eur, fx = _walk(16), _fx(17)
+    # a physical EU purchase in sterling also carries P[t-1] * (fx[t] - fx[t-1]); a futures leg cannot match it fully
+    physical = eur * fx
+    assert hedge.min_variance_fit(physical, physical).variance_cut == pytest.approx(1.0)
+    assert hedge.min_variance_fit(physical, eur, gbp_per_eur=fx).variance_cut < 0.99
+
+
+def test_futures_leg_with_flat_fx_is_a_rescaled_price():
+    eur = _walk(18)
     fx = pd.Series(0.85, index=IDX)
-    assert hedge.fx_share_of_variance(eur, fx) == pytest.approx(0.0)
+    fit = hedge.min_variance_fit(eur, eur, gbp_per_eur=fx)
+    assert fit.ratios[0] == pytest.approx(1 / 0.85)
+    oos = hedge.rolling_out_of_sample(eur, eur, window=36, gbp_per_eur=fx)
+    assert oos["variance_cut"] == pytest.approx(1.0)
 
 
 def test_fsp_parser_reads_both_notice_formats():

@@ -3,43 +3,49 @@
 Two studies of the raw-material cost a UK food retailer carries in its private-label
 ranges, built on public data:
 
-1. **Dairy: what a hedge removes.** UK butter and cheddar are bought at UK wholesale
-   prices, but the liquid dairy futures (EEX butter and skimmed milk powder) settle on a
-   continental index in euros. Part 1 measures how much of the UK cost risk those
-   futures remove, what the UK–EU basis and the currency add, and how to hedge cheddar,
-   which has no futures contract. It ends with a desk note: a hedge plan for two
-   illustrative lines and what the numbers mean in a supplier negotiation.
+1. **Dairy: how far EEX futures can go.** UK butter and cheddar are bought at UK
+   wholesale prices, but the liquid dairy futures (EEX butter and skimmed milk powder)
+   settle on a continental index in euros. Part 1 measures how closely the UK price moves
+   with that index, what the UK–EU basis and the currency add, and what tracks cheddar,
+   which has no futures contract. No futures curve is used: the figures are co-movement
+   between spot series, an upper bound on what a futures hedge can remove. It ends with
+   a desk note: a hedge plan for two illustrative lines and what the numbers mean in a
+   supplier negotiation.
 2. **Wheat: what the fundamentals explain.** Part 2 builds the USDA world wheat balance,
-   measures stocks-to-use three ways (world, world excluding China, the major
+   measures stocks-to-use three ways (world, world excluding China, the traditional
    exporters), adds oil and fertiliser costs, and tests how much of the yearly move in
    the real wheat price they explain, in and out of sample. It ends with the 2026/27
    season and a supply-shock calculation.
 
 Personal build on public data only. Built with AI coding agents (Claude Code).
-19 pytest tests. Pack sizes and volumes in Part 1 are assumptions, not any retailer's
+26 pytest tests. Pack sizes and volumes in Part 1 are assumptions, not any retailer's
 figures.
 
-**Contents:** [Part 1: Dairy](#part-1-dairy-hedging-uk-costs-with-eu-futures) · [Part 2: Wheat](#part-2-wheat-fundamentals-and-the-real-price) · [Run](#run) · [References](#references)
+**Contents:** [Part 1: Dairy](#part-1-dairy-how-closely-uk-costs-track-the-eex-settlement-index) · [Part 2: Wheat](#part-2-wheat-fundamentals-and-the-real-price) · [Run](#run) · [References](#references)
 
-## Part 1. Dairy: hedging UK costs with EU futures
+## Part 1. Dairy: how closely UK costs track the EEX settlement index
 
 ### Results at a glance
 
+Every "variance" figure below is the share of the month-to-month change in the UK price
+that moves with the reference price. It is the most a futures hedge could remove. It is
+not a hedge backtest, because no futures entry prices are used.
+
 | Question | Answer |
 |---|---|
-| Can EU butter hedge UK butter? | Yes. Out of sample (rolling 36-month fit, 93 months) it removes **77%** of the monthly variance in the UK butter price, hedge ratio **1.05** |
-| And SMP? | **80%**, hedge ratio **1.05** |
-| Against the real EEX final settlement prices? | 56 monthly notices, Feb 2021 – Nov 2026. On 46 consecutive-month pairs the settlement removes **86%** of UK butter and **86%** of UK SMP variance, ratio **0.90** |
+| Does UK butter move with EU butter? | Yes. Out of sample (rolling 36-month fit, 93 months) the EU butter price accounts for **79%** of the monthly variance in the UK butter price, at a ratio of **1.07** t per tonne |
+| And SMP? | **80%**, ratio **1.07** |
+| Against the real EEX final settlement prices? | 56 monthly notices, Feb 2021 – Nov 2026, giving 46 consecutive-month pairs. Fitted in sample, the settlement price accounts for **88%** of UK butter and **87%** of UK SMP variance, ratio **0.91** and **0.90**. The EU series fitted in sample on the same 46 months gives **83%** and **84%**, ratio **1.04** and **1.06** |
 | Is the EU (Milk Market Observatory) series a fair proxy for the EEX index? | Mean gap **+0.6%** (butter) and **+0.3%** (SMP), standard deviation **2.8%** and **2.1%** over 55 months |
-| Does the currency matter? | Little. FX explains **5%** (butter) and **8%** (SMP) of the monthly variance of the EU price seen in sterling |
-| Does timing matter? | Yes. Hedging with the previous month's EU price removes only **20%** of butter variance: the hedge has to price in the same month as the purchase |
-| Can EU cheddar hedge UK cheddar? | No: **1%** out of sample. The UK and EU cheddar markets move apart |
-| What hedges UK cheddar, then? | Its milk components. **0.32 t butter + 0.26 t SMP** per tonne of cheddar removes **53%** of the variance out of sample (57% in sample) |
+| Does the currency matter? | Little. A euro futures position carries currency risk on its profit and loss, not on the notional. Adding the currency move on the full notional, as a physical EU purchase carries, changes the in-sample butter figure from **74%** to **75%** (SMP: **79%** both ways) |
+| Does timing matter? | Yes. The previous month's EU price change accounts for only **20%** of butter variance: the reference has to price in the same month as the purchase |
+| Does EU cheddar track UK cheddar? | No: under **1%** out of sample. The UK and EU cheddar markets move apart |
+| What tracks UK cheddar, then? | Its milk components. **0.33 t butter + 0.25 t SMP** per tonne of cheddar accounts for **57%** of the variance out of sample (57% in sample). On the EEX settlement prices (46 pairs, in sample) the fit is **0.32 t butter + 0.14 t SMP** and **65%**: the butter weight is stable, the SMP weight is not |
 | How wide is the UK–EU basis? | Butter: mean **−£28/t**, s.d. **£201**, half-life **1.9 months**. SMP: mean **−£24/t**, s.d. **£63**, half-life **1.5 months**. Cheddar: mean **+£209/t**, s.d. **£335**, half-life **6.0 months**, and **+£585/t** in Oct 2026 |
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/hedge-dark.svg">
-  <img alt="UK and EU butter prices in GBP track each other closely from 2016 to 2026 while UK cheddar moves on its own path; out-of-sample variance removed is 77% for butter, 80% for SMP, 1% for cheddar hedged with EU cheddar and 53% for cheddar hedged with butter and SMP" src="docs/img/hedge-light.svg">
+  <img alt="UK and EU butter prices in GBP track each other closely from 2016 to 2026 while UK cheddar moves on its own path; the share of UK monthly price variance shared with the EU series out of sample, an upper bound for a futures hedge, is 79% for butter, 80% for SMP, under 1% for UK cheddar against EU cheddar and 57% for UK cheddar against butter and SMP" src="docs/img/hedge-light.svg">
 </picture>
 
 ### Data
@@ -49,33 +55,46 @@ figures.
 | UK wholesale butter, SMP, mild cheddar, bulk cream (GBP/t, monthly survey) | AHDB, *UK wholesale prices* dataset | Jul 2000 – Nov 2026 |
 | EU (ex UK) wholesale butter, SMP, cheddar (EUR/t, monthly) | European Commission Milk Market Observatory, via AHDB | Jan 2016 – Oct 2026 |
 | GBP per EUR, monthly average | ECB reference rate (`EXR.M.GBP.EUR.SP00.A`) | 2015 – 2026 |
-| EEX butter (FABT) and SMP (FASM) final settlement prices | EEX monthly customer notices (free PDFs; 19 months not found at the usual address) | Feb 2021 – Nov 2026 |
+| EEX butter (FABT) and SMP (FASM) final settlement prices | EEX monthly customer notices (free PDFs; 14 of the 70 months not found at the usual address) | Feb 2021 – Nov 2026 |
 
-The working sample for the hedge tests is Jan 2016 – Oct 2026 (130 months), where all
-three monthly series overlap. EEX settles on its own European index (an unweighted
-average of German, French and Dutch price assessments, monthly mean of the weekly index
-since Oct 2020), not on the Commission series, which is why the proxy gap is measured.
-EEX butter and SMP futures are 5 tonnes a lot.
+The working sample is Jan 2016 – Oct 2026 (130 months), where all three monthly series
+overlap. EEX settles on its own European index (an unweighted average of German, French
+and Dutch price assessments, monthly mean of the weekly index since Oct 2020), not on
+the Commission series, which is why the proxy gap is measured. EEX butter and SMP
+futures are 5 tonnes a lot.
 
 ### Method
 
+- **What is tested.** Whether the monthly change in the UK wholesale price moves with
+  the monthly change in the index the futures settle on. Both are monthly-average spot
+  series. A futures hedge pays the final settlement price minus the price at which the
+  future was bought, and the history of those entry prices is not in the data. So this
+  measures the basis risk a hedge cannot remove, and the variance figures are a ceiling
+  for hedge effectiveness.
 - **Unit of risk.** The monthly change in the UK wholesale price, GBP per tonne. That is
   what moves a buyer's cost from one month's purchases to the next.
-- **Hedge leg.** The EU price converted at the same month's GBP/EUR rate (FX left open),
-  so the hedge result includes the currency.
-- **Hedge ratio.** Minimum-variance least squares on monthly changes, no intercept: a
-  futures position has no drift term to fit.
+- **Reference leg.** The change in the EUR price converted at the previous month's
+  GBP/EUR rate. This is the sterling value of the price move on a euro futures position.
+  A futures position has no euro notional, so the currency move on the full price is
+  left out.
+- **Ratio.** Minimum-variance least squares on monthly changes, no intercept: a futures
+  position has no drift term to fit.
 - **Out of sample.** Fit on the previous 36 months, apply the ratio to the next month,
   roll forward. 93 test months.
-- **Basis.** UK price minus EU price in GBP, with an AR(1) half-life for how fast a gap
-  closes.
+- **Which ratio sizes the lots.** The ratio fitted to the EEX settlement prices (0.91
+  for butter), because that is the index the contract pays on. It comes from 46 in-sample
+  pairs. The EU series gives 1.04 on the same months and 1.07 on the full sample; lot
+  counts on that ratio are shown for comparison.
+- **Basis.** UK price minus EU price in GBP at the same month's rate, with an AR(1)
+  half-life for how fast a gap closes.
 - **Cheddar.** Two-leg fit on EU butter (fat) and EU SMP (protein), the components the
   milk in a cheddar is valued on.
 
-### Desk note: hedging two private-label lines
+### Desk note: two private-label lines
 
 *Illustrative volumes: 1 million 250 g butter blocks a month (250 t) and 1.5 million
-400 g mild cheddar packs (600 t). Prices are AHDB Nov 2026.*
+400 g mild cheddar packs (600 t). Prices are AHDB Nov 2026. Basis figures are Oct 2026,
+the last month of the EU series.*
 
 **Market now.** UK butter **£3,120/t**, down **27%** on a year ago; SMP **£3,120/t**, up
 **73%**; mild cheddar **£3,280/t**, up **11%**. Fat has fallen and protein has risen, so
@@ -88,39 +107,46 @@ deviations above its average premium, and gaps there take about six months to ha
 cheddar. A 10% move in the wholesale price changes the monthly bill by **£78,000** on
 butter and **£197,000** on cheddar.
 
-**What a hedge removes.** On the out-of-sample figures, the typical one-month swing in
-the butter bill falls from **£67,000** to **£32,000**. On cheddar, hedged through butter
-and SMP, it falls from **£78,000** to **£53,000**.
+**What a hedge could remove.** At full cover, on the out-of-sample co-movement with the
+EU series, the typical one-month swing in the butter bill falls from **£67,000** to
+**£31,000** at best. On cheddar, through butter and SMP, it falls from **£78,000** to
+**£51,000** at best. A real futures hedge would do no better than this.
 
 **Hedge plan (one delivery month, 60% cover).**
-- Butter: **31 lots** of EEX butter (250 t × 60% × 1.05 / 5 t).
-- Cheddar: **23 lots** of EEX butter and **19 lots** of EEX SMP (600 t × 60% × 0.32 and 0.26 / 5 t).
+- Butter: **27 lots** of EEX butter (250 t × 60% × 0.91 / 5 t). On the EU-series ratio
+  of 1.07 it would be 32 lots.
+- Cheddar: **23 lots** of EEX butter and **10 lots** of EEX SMP (600 t × 60% × 0.32 and
+  0.14 / 5 t). On the EU-series ratios of 0.33 and 0.25 it would be 24 and 18 lots: the
+  SMP leg is the uncertain one.
 - Price the hedge in the month the purchase is priced. A one-month mismatch leaves most
   of the risk in place.
-- Leave the currency open unless the euro exposure is large for other reasons: it
-  carries under a tenth of the risk.
+- No separate currency hedge is needed for the futures. They have no euro notional;
+  only the profit and loss is in euros.
 
 **In the supplier negotiation.**
-- Index butter contracts to the EEX butter index and the buyer can hedge them almost
-  completely. Indexed to the AHDB UK price instead, about a quarter of the variance (23%)
-  stays with the buyer as basis.
+- Index butter contracts to the EEX butter index and the buyer's price moves with the
+  index the futures settle on. Indexed to the AHDB UK price instead, at least a fifth of
+  the variance (21%) stays with the buyer as basis.
 - Cheddar has no tradeable index. A formula built on butter and SMP (the fat and protein
-  values) is hedgeable; a formula on a UK cheddar quotation is not.
+  values) can be hedged with futures; a formula on a UK cheddar quotation cannot.
 - The current UK cheddar premium over the EU (£585/t) is high by its own history:
   evidence for a price review, not a forecast that it will close.
 
 ### Limitations
 
-- Monthly averages only. A real hedge is placed on specific dates against specific
-  futures months; daily data would show the intra-month basis this misses.
+- No futures prices. The test compares monthly-average spot series, so it shows how
+  much basis risk is left after a hedge, not what a hedge entered on a given date at a
+  given futures price would have paid. Monthly changes in these series are also partly
+  predictable, and a futures curve would already price that part.
+- Monthly averages only. Daily data would show the intra-month basis this misses.
 - The EU series is a proxy for the EEX index (gap s.d. 2–3%). The direct EEX check has 46
-  monthly pairs, not the full sample.
+  monthly pairs, fitted in sample, not the full sample.
 - The AHDB survey reflects spot trade and excludes contracted sales; a retailer's
   supplier contracts may price on lagged or averaged formulas, which changes the
   timing result.
 - No transaction costs, margining or liquidity limits. EEX dairy volumes are thin in
   deferred months.
-- Hedge ratios drift: the rolling fit is how this is handled, not solved.
+- Ratios drift: the rolling fit is how this is handled, not solved.
 
 ## Part 2. Wheat: fundamentals and the real price
 
@@ -128,17 +154,38 @@ and SMP, it falls from **£78,000** to **£53,000**.
 
 | Question | Answer |
 |---|---|
-| How much does stocks-to-use explain on its own? | A quarter to a third of yearly changes in the real price (R² **0.25–0.33**, 1976–2025, 50 years) |
-| Which stocks-to-use? | Not the one the desk usually quotes. In yearly changes, world (**0.29**) and world ex China (**0.33**) beat the major exporters (**0.25**). Out of sample the order holds: **0.29**, **0.26**, **0.18** |
-| Price response | Exporter stocks-to-use: a **10%** fall goes with a **5.4%** rise in the real price, a **20%** fall with **11.8%** (elasticity −0.50) |
-| Do input costs add anything? | Yes. Adding Brent and urea lifts R² to **0.41** in sample and **0.37** out of sample (1996–2025, 30 years); the out-of-sample error falls from **20.5%** (historical average) to **16.2%** a year |
-| A 5% crop loss in the exporters? | 19.9 Mt off 2026/27 exporter production cuts stocks-to-use from **18.0%** to **13.2%** if it all comes out of stocks, which the model prices at about **+17%**: an upper bound, because a price rise also cuts use |
-| What about 2026/27 so far? | Jun–Oct 2026 against the same months of 2025: real wheat **+30%**, Brent **+39%**, urea **−15%**, exporter stocks-to-use flat. The model explains under **1%** of the rise. Most of this season's move is outside these fundamentals |
+| How much does stocks-to-use explain on its own? | Between **0.29** and **0.40** of yearly changes in the real price, depending on the measure (R², 1976–2025, 50 years) |
+| Which stocks-to-use? | It depends on who counts as an exporter. The five traditional exporters give **0.40** in sample and **0.30** out of sample, against **0.29** and **0.29** for the world and **0.33** and **0.26** for the world ex China. Adding Russia, Ukraine and Kazakhstan from 2000/01 lowers the exporter figure to **0.32** and **0.20** (table below) |
+| Price response | Five-exporter stocks-to-use: a **10%** fall goes with a **7.2%** rise in the real price, a **20%** fall with **15.8%** (elasticity −0.66) |
+| Do input costs add anything? | Brent does. Adding Brent and urea lifts R² to **0.52** in sample and **0.43** out of sample (1996–2025, 30 years); the out-of-sample error falls from **20.5** log points (historical average) to **15.5** a year. Brent alone also gives **0.43** out of sample, so urea adds nothing once Brent is in |
+| A 5% crop loss in the five exporters? | 13.3 Mt off their 2026/27 production cuts stocks-to-use from **15.2%** to **10.7%** if it all comes out of stocks, which the model prices at about **+26%**: an upper bound, because a price rise also cuts use |
+| What about 2026/27 so far? | Jun–Oct 2026 against the same five months of 2025: real wheat **+31%**, Brent **+41%**, urea **−12%**. Five-exporter stocks-to-use falls from **20.3%** to **15.2%**, and the model predicts **+20%** against the actual +31%. With Russia, Ukraine and Kazakhstan included, stocks-to-use is flat at **18.0%**, so this reading depends on the exporter definition |
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/fundamentals-dark.svg">
-  <img alt="Scatter of yearly changes in exporter stocks-to-use against yearly changes in the real wheat price with a downward-sloping fit, and a bar chart of R² rising from 0.25 for exporter stocks-to-use alone to 0.41 with Brent and urea added" src="docs/img/fundamentals-light.svg">
+  <img alt="Scatter of yearly changes in five-exporter stocks-to-use against yearly changes in the real wheat price with a downward-sloping fit, and a bar chart of R²: 0.29 for world stocks-to-use, 0.33 for world ex China, 0.40 for the five exporters, rising to 0.52 with Brent and urea added" src="docs/img/fundamentals-light.svg">
 </picture>
+
+### Exporter definition
+
+The exporter result is sensitive to the country set. Stocks-to-use alone, yearly log
+changes, 1976–2025:
+
+| Stocks-to-use measure | R² in sample | R² out of sample | Elasticity |
+|---|---|---|---|
+| Five traditional exporters, fixed set (headline) | 0.40 | 0.30 | −0.66 |
+| Five plus Russia, Ukraine, Kazakhstan from 2000/01 | 0.32 | 0.20 | −0.60 |
+| Five plus Russia, Ukraine, Kazakhstan and the USSR in every year | 0.25 | 0.18 | −0.50 |
+| World | 0.29 | 0.29 | −0.87 |
+| World ex China | 0.33 | 0.26 | −0.76 |
+
+The headline set is fixed over the whole sample: United States, Canada, Australia,
+Argentina and the EU. The USSR was a net wheat importer, and Russia, Ukraine and
+Kazakhstan became large exporters only after 2000, so counting them as exporters in the
+early years (third row) mixes an importer's balance into the measure. The second row
+adds them from 2000/01, which puts a break in the series in that year. The five-exporter
+set leads in sample. Out of sample it is level with the world measure (0.30 against
+0.29), and the lead goes once the Black Sea exporters are added.
 
 ### Data
 
@@ -148,11 +195,11 @@ and SMP, it falls from **£78,000** to **£53,000**.
 | US hard red winter wheat, Brent crude, urea (monthly, nominal USD) | World Bank, *Commodity Price Data* ("Pink Sheet") | 1960 – Oct 2026 |
 | US CPI, all urban consumers (CPIAUCSL) | US BLS via FRED | 1947 – Oct 2026 |
 
-Major exporters: United States, Canada, Australia, Argentina, the EU (EU-15 in the
-early years), Russia, Ukraine and Kazakhstan (the USSR before 1987/88). Stocks-to-use
-for exporters is ending stocks over domestic use plus exports; for the world it is
-ending stocks over consumption. Prices are deflated to Oct 2026 dollars and averaged
-over the June–May marketing year.
+Exporters: United States, Canada, Australia, Argentina and the EU (USDA's EU-15 series
+to 1998/99, its European Union series from 1999/2000). Stocks-to-use for exporters is
+ending stocks over domestic use plus exports; for the world it is ending stocks over
+consumption. Prices are deflated to Oct 2026 dollars and averaged over the June–May
+marketing year. FRED has no CPI value for Oct 2025; it is interpolated.
 
 ### Method
 
@@ -169,23 +216,27 @@ over the June–May marketing year.
 
 ### For a buyer
 
-- **Read the balance, but don't stop there.** Fundamentals explain about two-fifths of
-  a year's move at best. The rest (weather during the season, export policy, the dollar,
-  freight) needs its own view.
-- **World stocks matter more than the textbook says.** China holds 42–51% of the
-  world's wheat stocks in recent years (2020/21 – 2026/27 on USDA's figures) and rarely exports them, which is why the ex-China measure is
-  usually preferred to the world total. In this sample it explains the most of the
-  three in sample, but not out of sample.
-- **Size a supply scare.** A 5% crop loss in the exporters is worth up to about +17% on
-  the price on this model; that is a ceiling for a scenario, not a forecast.
-- **2026/27.** The season's rise is not in the balance sheet or input costs as measured
-  here. That is a reason to look at what is moving the price this year before treating
-  it as a new level.
+- **Read the balance, but don't stop there.** Fundamentals explain about half of a
+  year's move in sample and 0.43 out of sample. The rest (weather during the season,
+  export policy, the dollar, freight) needs its own view.
+- **Ask which stocks-to-use is being quoted.** China holds 42–51% of the world's wheat
+  stocks (2020/21 – 2026/27 on USDA's figures) and rarely exports them. Here the
+  five-exporter measure explains the most, but the ranking changes with the exporter
+  definition, so no single measure should be treated as settled.
+- **Size a supply scare.** A 5% crop loss in the five exporters is worth up to about
+  +26% on the price on this model; that is a ceiling for a scenario, not a forecast.
+- **2026/27.** On the five-exporter balance, Brent and urea the model predicts +20% of
+  the season's +31% rise so far. The balance with the Black Sea exporters included shows
+  no tightening, so check which exporters are short before treating the rise as
+  explained.
 
 ### Limitations
 
 - 50 annual observations: wide confidence bands, and the coefficients drift across
   decades.
+- The headline exporter set leaves out Russia, now the largest exporter, to keep the
+  set fixed. The results move with that choice (table above).
+- The EU series changes from EU-15 to the enlarged EU at 1999/2000.
 - One price: US HRW. European milling wheat (Euronext) and UK feed wheat are not tested
   here.
 - Final USDA balances, not the estimates available during each season. A real-time test
