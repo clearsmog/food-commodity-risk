@@ -153,7 +153,9 @@ def charts(p, res):
         b.set_title("UK monthly price variance shared with the EU series,\nout of sample (%): upper bound for a futures hedge",
                     color=fg, fontsize=10, loc="left")
         fig.tight_layout()
-        fig.savefig(IMG / f"hedge-{theme}.svg", facecolor=bg)
+        # fixed id salt and no creation date: unchanged inputs give byte-identical files
+        with plt.rc_context({"svg.hashsalt": "food-commodity-risk"}):
+            fig.savefig(IMG / f"hedge-{theme}.svg", facecolor=bg, metadata={"Date": None})
         plt.close(fig)
 
 

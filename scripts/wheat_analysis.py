@@ -139,7 +139,9 @@ def chart(hist, ch, res):
         b.set_ylim(0, 0.6); b.tick_params(axis="x", labelsize=8)
         b.set_title("Share of yearly price changes explained (R²)", color=fg, fontsize=10, loc="left")
         fig.tight_layout()
-        fig.savefig(img / f"fundamentals-{theme}.svg", facecolor=bg)
+        # fixed id salt and no creation date: unchanged inputs give byte-identical files
+        with plt.rc_context({"svg.hashsalt": "food-commodity-risk"}):
+            fig.savefig(img / f"fundamentals-{theme}.svg", facecolor=bg, metadata={"Date": None})
         plt.close(fig)
 
 
