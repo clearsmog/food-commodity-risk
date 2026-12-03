@@ -3,10 +3,11 @@
 The notices sit at predictable URLs dated on the last trading day, which is not
 published in advance, so every candidate date in the month's last 16 days is tried.
 """
+import argparse
 import calendar
 import datetime as dt
 import pathlib
-import sys
+import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
@@ -33,18 +34,30 @@ def fetch(ym):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=20) as r:
                 body = r.read()
-            if body[:4] == b"%PDF":
-                target.write_bytes(body)
-                return ym, url
-        except Exception:
-            continue
+        except urllib.error.HTTPError as err:
+            if err.code == 404:   # no notice dated that day: try the next candidate
+                continue
+            return ym, f"FAILED: HTTP {err.code} {url}"
+        if body[:4] == b"%PDF":
+            target.write_bytes(body)
+            return ym, url
     return ym, None
 
 
-def main(start: str, end: str):
+def month(text: str) -> dt.date:
+    try:
+        return dt.date.fromisoformat(text + "-01")
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"expected YYYY-MM, got {text!r}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("start", type=month, help="first expiry month, YYYY-MM")
+    parser.add_argument("end", type=month, help="last expiry month, YYYY-MM")
+    args = parser.parse_args()
+    s, e = args.start, args.end
     OUT.mkdir(parents=True, exist_ok=True)
-    s = dt.date.fromisoformat(start + "-01")
-    e = dt.date.fromisoformat(end + "-01")
     months = []
     while s <= e:
         months.append((s.year, s.month))
@@ -55,4 +68,4 @@ def main(start: str, end: str):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:3])
+    main()
